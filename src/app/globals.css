@@ -233,6 +233,19 @@ input:focus-visible,
   animation: dz-stamp-pop 200ms steps(3, end);
 }
 
+@keyframes dz-bob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.dz-bob {
+  animation: dz-bob 1.2s steps(2, end) infinite;
+}
+
 .dz-canvas-touch {
   touch-action: none;
   overscroll-behavior: none;

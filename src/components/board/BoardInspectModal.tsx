@@ -39,17 +39,23 @@ export function BoardInspectModal({
   if (!artifact) return null;
 
   const isPaperNote = artifact.type === "paper-note";
+  const isLazyTicket = artifact.type === "lazy-ticket";
+  const isColoring = !isPaperNote && !isLazyTicket;
   const sketchMeta =
     ERA_2000_CONFIG.sketches.find((s) => s.id === artifact.sketchId) ??
     ERA_2000_CONFIG.sketches[0];
   const title = isPaperNote
     ? artifact.title || "Unfolded Note"
-    : sketchMeta.title;
+    : isLazyTicket
+      ? artifact.title || "Couch Potato Ticket"
+      : sketchMeta.title;
   const metaBadge = isPaperNote
     ? artifact.metaLabel || "PAPER TOSS"
-    : `${artifact.stats.durationSec}s · ${artifact.stats.strokeCount} strokes`;
+    : isLazyTicket
+      ? artifact.metaLabel || "0 STEPS · THE LAZY GAME"
+      : `${artifact.stats.durationSec}s · ${artifact.stats.strokeCount} strokes`;
   const previewSrc = artifact.pngDataUrl || artifact.imageDataUrl;
-  const canReplay = !isPaperNote && Array.isArray(artifact.strokeEvents);
+  const canReplay = isColoring && Array.isArray(artifact.strokeEvents);
   const isPinned = artifact.pinnedOnBoard === true;
   const currentTilt = artifact.boardRotation ?? 0;
   const currentScale = clampBoardScale(
@@ -129,7 +135,7 @@ export function BoardInspectModal({
               />
             </div>
 
-            {isPaperNote && artifact.noteText && (
+            {(isPaperNote || isLazyTicket) && artifact.noteText && (
               <div className="dz-bevel-panel border-2 border-dashed border-[var(--dz-border)] bg-[var(--dz-bg-paper)] px-3 py-2">
                 <p className="font-hand text-lg leading-snug text-[var(--dz-text-main)]">
                   &ldquo;{artifact.noteText}&rdquo;

@@ -7,6 +7,9 @@ function getCardTitle(artifact: Artifact): string {
   if (artifact.type === "paper-note") {
     return artifact.title || "Unfolded Note";
   }
+  if (artifact.type === "lazy-ticket") {
+    return artifact.title || "Couch Potato Ticket";
+  }
   const sketch = ERA_2000_CONFIG.sketches.find(
     (s) => s.id === artifact.sketchId
   );
@@ -76,8 +79,9 @@ export async function exportBoardToPng(
     const cy = corkY + (by / 100) * corkH;
 
     const isNote = artifact.type === "paper-note";
+    const isTicket = artifact.type === "lazy-ticket";
     const cardW = 196;
-    const cardH = isNote ? 208 : 226;
+    const cardH = isNote ? 208 : isTicket ? 214 : 226;
     const imgSize = 172;
 
     ctx.save();
@@ -90,7 +94,7 @@ export async function exportBoardToPng(
     ctx.fillRect(-cardW / 2 + 5, -cardH / 2 + 5, cardW, cardH);
 
     // Card frame
-    ctx.fillStyle = "#FFFDF5";
+    ctx.fillStyle = isTicket ? "#F7E8B5" : "#FFFDF5";
     ctx.fillRect(-cardW / 2, -cardH / 2, cardW, cardH);
     ctx.strokeStyle = "#1F1F1F";
     ctx.lineWidth = 3;
@@ -106,15 +110,19 @@ export async function exportBoardToPng(
     ctx.lineWidth = 2;
     ctx.strokeRect(imgX, imgY, imgSize, imgSize);
 
-    // Caption below Polaroid
+    // Caption below Polaroid / Ticket
     if (!isNote) {
       ctx.fillStyle = "#1F1F1F";
-      ctx.font = "bold 14px monospace";
+      ctx.font = "bold 13px monospace";
       ctx.textAlign = "center";
-      ctx.fillText(getCardTitle(artifact).toUpperCase(), 0, cardH / 2 - 14);
+      ctx.fillText(
+        (isTicket ? "0 STEPS TROPHY" : getCardTitle(artifact)).toUpperCase(),
+        0,
+        cardH / 2 - 12
+      );
     }
 
-    // Push-pin (coloring) or Masking Tape (paper-note)
+    // Push-pin (coloring), Masking Tape (paper-note), or Sticky-Lime Sticker Tab (lazy-ticket)
     if (isNote) {
       ctx.save();
       ctx.translate(0, -cardH / 2);
@@ -124,6 +132,16 @@ export async function exportBoardToPng(
       ctx.strokeStyle = "#1F1F1F";
       ctx.lineWidth = 2;
       ctx.strokeRect(-34, -9, 68, 18);
+      ctx.restore();
+    } else if (isTicket) {
+      ctx.save();
+      ctx.translate(0, -cardH / 2);
+      ctx.rotate(0.04);
+      ctx.fillStyle = "#7AE582";
+      ctx.fillRect(-36, -9, 72, 18);
+      ctx.strokeStyle = "#1F1F1F";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-36, -9, 72, 18);
       ctx.restore();
     } else {
       ctx.fillStyle = "#E04F4F";

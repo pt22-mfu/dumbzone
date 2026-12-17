@@ -3,6 +3,7 @@ import type { CrayonColor } from "@/config/eras/types";
 import type {
   Artifact,
   BoardArtifactPatch,
+  LazyGameStats,
   PaperTossStats,
   StorageAdapter,
   UnlockedCosmetics,
@@ -12,6 +13,7 @@ const ARTIFACTS_KEY = "dumbzone:artifacts:v1";
 const COSMETICS_KEY = "dumbzone:cosmetics:v1";
 const PLAYER_NAME_KEY = "dumbzone:player:v1";
 const PAPER_TOSS_STATS_KEY = "dumbzone:paper-toss-stats:v1";
+const LAZY_GAME_STATS_KEY = "dumbzone:lazy-game-stats:v1";
 const MAX_ARTIFACTS = 20;
 
 const EMPTY_ARTIFACTS: Artifact[] = [];
@@ -22,6 +24,12 @@ const DEFAULT_PAPER_TOSS_STATS: PaperTossStats = {
   totalBaskets: 0,
   papersEarned: 0,
   papersPinned: 0,
+};
+const DEFAULT_LAZY_GAME_STATS: LazyGameStats = {
+  completedHauls: 0,
+  totalItemsGrabbed: 0,
+  cleanSweeps: 0,
+  ticketsPinned: 0,
 };
 
 function isBrowser(): boolean {
@@ -43,6 +51,7 @@ export class LocalStorageAdapter implements StorageAdapter {
   private cachedCosmetics: UnlockedCosmetics | null = null;
   private cachedPlayerName: string | null = null;
   private cachedPaperTossStats: PaperTossStats | null = null;
+  private cachedLazyGameStats: LazyGameStats | null = null;
 
   subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
@@ -248,10 +257,56 @@ export class LocalStorageAdapter implements StorageAdapter {
     return next;
   };
 
+  getLazyGameStats = (): LazyGameStats => {
+    if (!isBrowser()) return DEFAULT_LAZY_GAME_STATS;
+    if (this.cachedLazyGameStats !== null) return this.cachedLazyGameStats;
+    const parsed = safeParse<Partial<LazyGameStats>>(
+      window.localStorage.getItem(LAZY_GAME_STATS_KEY),
+      DEFAULT_LAZY_GAME_STATS
+    );
+    this.cachedLazyGameStats = {
+      completedHauls:
+        typeof parsed?.completedHauls === "number" && parsed.completedHauls >= 0
+          ? parsed.completedHauls
+          : 0,
+      totalItemsGrabbed:
+        typeof parsed?.totalItemsGrabbed === "number" &&
+        parsed.totalItemsGrabbed >= 0
+          ? parsed.totalItemsGrabbed
+          : 0,
+      cleanSweeps:
+        typeof parsed?.cleanSweeps === "number" && parsed.cleanSweeps >= 0
+          ? parsed.cleanSweeps
+          : 0,
+      ticketsPinned:
+        typeof parsed?.ticketsPinned === "number" && parsed.ticketsPinned >= 0
+          ? parsed.ticketsPinned
+          : 0,
+    };
+    return this.cachedLazyGameStats;
+  };
+
+  updateLazyGameStats = (
+    updater: (prev: LazyGameStats) => LazyGameStats
+  ): LazyGameStats => {
+    if (!isBrowser()) return DEFAULT_LAZY_GAME_STATS;
+    const prev = this.getLazyGameStats();
+    const next = updater(prev);
+    try {
+      window.localStorage.setItem(LAZY_GAME_STATS_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage write error
+    }
+    this.cachedLazyGameStats = next;
+    this.emit();
+    return next;
+  };
+
   getServerArtifactsSnapshot = (): Artifact[] => EMPTY_ARTIFACTS;
   getServerCosmeticsSnapshot = (): UnlockedCosmetics => DEFAULT_COSMETICS;
   getServerPlayerNameSnapshot = (): string => DEFAULT_PLAYER_NAME;
   getServerPaperTossStatsSnapshot = (): PaperTossStats => DEFAULT_PAPER_TOSS_STATS;
+  getServerLazyGameStatsSnapshot = (): LazyGameStats => DEFAULT_LAZY_GAME_STATS;
 }
 
 export const localAdapter = new LocalStorageAdapter();

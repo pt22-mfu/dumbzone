@@ -604,6 +604,39 @@ class AudioManager {
     this.playTone(125, 55, 0.08, "square", 0.07, 0);
     this.playNoiseBurst(0.055, "bandpass", 950, 520, 0.14, 0.005);
   }
+
+  playStretch(): void {
+    this.playTone(170, 260, 0.045, "triangle", 0.05, 0);
+  }
+
+  playSlap(): void {
+    this.playNoiseBurst(0.065, "bandpass", 1300, 620, 0.18, 0);
+    this.playTone(230, 95, 0.07, "square", 0.1, 0);
+  }
+
+  playReelIn(): void {
+    this.playTone(392, 587, 0.085, "triangle", 0.12, 0);
+    this.playTone(784, 988, 0.11, "square", 0.08, 0.075);
+  }
+
+  playSpill(): void {
+    this.playNoiseBurst(0.18, "bandpass", 1100, 320, 0.16, 0);
+    this.playTone(420, 190, 0.11, "sawtooth", 0.07, 0.02);
+    this.playTone(280, 140, 0.1, "square", 0.06, 0.09);
+  }
+
+  playCatHiss(): void {
+    this.playTone(760, 420, 0.09, "sawtooth", 0.09, 0);
+    this.playNoiseBurst(0.14, "highpass", 2400, 4200, 0.14, 0.03);
+  }
+
+  playTicketPrint(): void {
+    this.playNoiseBurst(0.055, "bandpass", 1400, 2200, 0.11, 0);
+    this.playTone(523.25, 523.25, 0.08, "square", 0.08, 0.06);
+    this.playTone(659.25, 659.25, 0.08, "square", 0.08, 0.14);
+    this.playTone(783.99, 783.99, 0.08, "square", 0.08, 0.22);
+    this.playTone(1046.5, 1046.5, 0.22, "triangle", 0.13, 0.3);
+  }
 }
 
 export const audioManager = new AudioManager();

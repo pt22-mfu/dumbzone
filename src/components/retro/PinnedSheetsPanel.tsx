@@ -83,16 +83,22 @@ export function PinnedSheetsPanel({ open, onClose }: PinnedSheetsPanelProps) {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {artifacts.map((artifact) => {
                 const isPaperNote = artifact.type === "paper-note";
+                const isLazyTicket = artifact.type === "lazy-ticket";
+                const isColoring = !isPaperNote && !isLazyTicket;
                 const meta = getSketchMeta(artifact.sketchId);
                 const cardTitle = isPaperNote
                   ? artifact.title || "Unfolded Note"
-                  : meta.title;
+                  : isLazyTicket
+                    ? artifact.title || "Couch Potato Ticket"
+                    : meta.title;
                 const badgeText = isPaperNote
                   ? artifact.metaLabel || "PAPER TOSS"
-                  : `${artifact.stats.durationSec}s · ${artifact.stats.strokeCount}`;
+                  : isLazyTicket
+                    ? artifact.metaLabel || "0 STEPS"
+                    : `${artifact.stats.durationSec}s · ${artifact.stats.strokeCount}`;
                 const previewSrc = artifact.pngDataUrl || artifact.imageDataUrl;
                 const hasReplay =
-                  !isPaperNote && Array.isArray(artifact.strokeEvents);
+                  isColoring && Array.isArray(artifact.strokeEvents);
 
                 return (
                   <article
@@ -132,7 +138,7 @@ export function PinnedSheetsPanel({ open, onClose }: PinnedSheetsPanelProps) {
                         </ChunkyButton>
                       ) : (
                         <span className="font-mono-ui font-bold text-[12px] text-[var(--dz-text-muted)]">
-                          KEEPSAKE
+                          {isLazyTicket ? "TROPHY" : "KEEPSAKE"}
                         </span>
                       )}
 

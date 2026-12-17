@@ -41,8 +41,14 @@ export interface ArtifactStats {
   durationSec: number;
 }
 
-export type GameType = "coloring" | "paper-toss" | "pet" | "sticker" | "arcade";
-export type ArtifactType = "coloring" | "paper-note";
+export type GameType =
+  | "coloring"
+  | "paper-toss"
+  | "lazy-game"
+  | "pet"
+  | "sticker"
+  | "arcade";
+export type ArtifactType = "coloring" | "paper-note" | "lazy-ticket";
 
 export interface Artifact {
   id: string;
@@ -85,6 +91,13 @@ export interface PaperTossStats {
   papersPinned: number;
 }
 
+export interface LazyGameStats {
+  completedHauls: number;
+  totalItemsGrabbed: number;
+  cleanSweeps: number;
+  ticketsPinned: number;
+}
+
 export interface UnlockedCosmetics {
   bonusCrayonColors: CrayonColor[];
 }
@@ -104,5 +117,9 @@ export interface StorageAdapter {
   updatePaperTossStats(
     updater: (prev: PaperTossStats) => PaperTossStats
   ): PaperTossStats;
+  getLazyGameStats(): LazyGameStats;
+  updateLazyGameStats(
+    updater: (prev: LazyGameStats) => LazyGameStats
+  ): LazyGameStats;
   subscribe?(listener: () => void): () => void;
 }

@@ -17,7 +17,7 @@ import { localAdapter } from "@/lib/storage/localAdapter";
 import type { Artifact, BoardArtifactPatch } from "@/lib/storage/types";
 import { BoardInspectModal } from "./BoardInspectModal";
 
-type TrayFilter = "all" | "coloring" | "paper-note";
+type TrayFilter = "all" | "coloring" | "paper-note" | "lazy-ticket";
 
 interface DragSession {
   id: string;
@@ -51,6 +51,9 @@ function clampPct(value: number): number {
 function getArtifactDisplayTitle(artifact: Artifact): string {
   if (artifact.type === "paper-note") {
     return artifact.title || "Unfolded Note";
+  }
+  if (artifact.type === "lazy-ticket") {
+    return artifact.title || "Couch Potato Ticket";
   }
   const sketch = ERA_2000_CONFIG.sketches.find(
     (s) => s.id === artifact.sketchId
@@ -147,7 +150,12 @@ export function VisionBoardCanvas({ artifacts }: VisionBoardCanvasProps) {
     if (trayFilter === "paper-note") {
       return artifacts.filter((a) => a.type === "paper-note");
     }
-    return artifacts.filter((a) => a.type !== "paper-note");
+    if (trayFilter === "lazy-ticket") {
+      return artifacts.filter((a) => a.type === "lazy-ticket");
+    }
+    return artifacts.filter(
+      (a) => a.type !== "paper-note" && a.type !== "lazy-ticket"
+    );
   }, [artifacts, trayFilter]);
 
   const inspectedArtifact = useMemo(
@@ -544,6 +552,13 @@ export function VisionBoardCanvas({ artifacts }: VisionBoardCanvasProps) {
                   >
                     PAPER TOSS
                   </ChunkyButton>
+                  <ChunkyButton
+                    size="md"
+                    variant="ok"
+                    onClick={() => router.push("/play/lazy-game")}
+                  >
+                    THE LAZY GAME
+                  </ChunkyButton>
                 </div>
               </div>
             </div>
@@ -590,6 +605,7 @@ export function VisionBoardCanvas({ artifacts }: VisionBoardCanvasProps) {
               const rotation = artifact.boardRotation ?? 0;
 
               const isPaperNote = artifact.type === "paper-note";
+              const isLazyTicket = artifact.type === "lazy-ticket";
               const title = getArtifactDisplayTitle(artifact);
               const src = artifact.pngDataUrl || artifact.imageDataUrl;
 
@@ -624,7 +640,8 @@ export function VisionBoardCanvas({ artifacts }: VisionBoardCanvasProps) {
                           : "3px 3px 0px #1F1F1F",
                     }}
                     className={[
-                      "relative border-2 border-[var(--dz-border)] bg-[var(--dz-bg-paper)] p-1.5 sm:p-2",
+                      "relative border-2 border-[var(--dz-border)] p-1.5 sm:p-2",
+                      isLazyTicket ? "bg-[#F7E8B5]" : "bg-[var(--dz-bg-paper)]",
                       isStamped ? "dz-stamp-pop" : "",
                     ]
                       .filter(Boolean)
@@ -637,11 +654,16 @@ export function VisionBoardCanvas({ artifacts }: VisionBoardCanvasProps) {
                       </span>
                     )}
 
-                    {/* Push-Pin (Coloring) OR Masking Tape (Paper Note) */}
+                    {/* Push-Pin (Coloring), Masking Tape (Paper Note), or Sticky-Lime Tab (Lazy Ticket) */}
                     {isPaperNote ? (
                       <span
                         aria-hidden="true"
                         className="pointer-events-none absolute -top-2.5 left-1/2 h-4 w-14 -translate-x-1/2 -rotate-3 border-2 border-[var(--dz-border)] bg-[var(--dz-accent-warn)]"
+                      />
+                    ) : isLazyTicket ? (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -top-2.5 left-1/2 h-4 w-14 -translate-x-1/2 rotate-2 border-2 border-[var(--dz-border)] bg-[#7AE582]"
                       />
                     ) : (
                       <svg
@@ -675,7 +697,7 @@ export function VisionBoardCanvas({ artifacts }: VisionBoardCanvasProps) {
 
                     {!isPaperNote && (
                       <p className="font-mono-ui font-bold mt-1 truncate text-center text-[11px] sm:text-[12px] text-[var(--dz-text-main)]">
-                        {title}
+                        {isLazyTicket ? "0 STEPS TROPHY" : title}
                       </p>
                     )}
 
@@ -743,12 +765,13 @@ export function VisionBoardCanvas({ artifacts }: VisionBoardCanvasProps) {
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5" role="group" aria-label="Filter memories">
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter memories">
             {(
               [
                 { id: "all", label: "ALL" },
                 { id: "coloring", label: "COLORING" },
                 { id: "paper-note", label: "NOTES" },
+                { id: "lazy-ticket", label: "TICKETS" },
               ] as const
             ).map((tab) => (
               <ChunkyButton

@@ -10,15 +10,10 @@ import { ERA_2000_CONFIG } from "@/config/eras/2000";
 import { audioManager } from "@/lib/audio/audioManager";
 import { localAdapter } from "@/lib/storage/localAdapter";
 
-type LockedCartridgeId = "doodle-30s";
-
 export default function GameSelectPage() {
   const router = useRouter();
   const [sheetsOpen, setSheetsOpen] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
-  const [shakingId, setShakingId] = useState<LockedCartridgeId | null>(null);
-  const [lockedNoticeId, setLockedNoticeId] =
-    useState<LockedCartridgeId | null>(null);
   const [boardShake, setBoardShake] = useState(false);
   const [boardLockToast, setBoardLockToast] = useState(false);
 
@@ -40,21 +35,15 @@ export default function GameSelectPage() {
     localAdapter.getServerPaperTossStatsSnapshot
   );
 
+  const lazyGameStats = useSyncExternalStore(
+    localAdapter.subscribe,
+    localAdapter.getLazyGameStats,
+    localAdapter.getServerLazyGameStatsSnapshot
+  );
+
   useEffect(() => {
     audioManager.setBgmUrl(ERA_2000_CONFIG.bgmUrl);
   }, []);
-
-  const handleLockedClick = (id: LockedCartridgeId) => {
-    audioManager.playLocked();
-    setLockedNoticeId(id);
-    setShakingId(null);
-    window.requestAnimationFrame(() => {
-      setShakingId(id);
-    });
-    window.setTimeout(() => {
-      setShakingId((curr) => (curr === id ? null : curr));
-    }, 360);
-  };
 
   const handleYourBoardClick = () => {
     if (artifacts.length === 0) {
@@ -141,9 +130,9 @@ export default function GameSelectPage() {
           </p>
         </div>
 
-        {/* Floating 3-Box Game Select Grid */}
+        {/* Floating 3-Box Game Select Grid (Order: 3-1-2) */}
         <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-          {/* Box 1: Blank Coloring Book (Active) */}
+          {/* Slot 01: The Lazy Game (Active) */}
           <article
             style={{ borderRadius: "var(--dz-radius-window)" }}
             className="dz-bevel-window flex flex-col justify-between gap-4 border-2 border-[var(--dz-border)] bg-[var(--dz-bg-paper)] p-4 transition-transform duration-150 hover:-translate-y-1"
@@ -152,6 +141,99 @@ export default function GameSelectPage() {
               <div className="flex items-center justify-between gap-2 border-b-2 border-[var(--dz-border)] pb-2">
                 <span className="font-mono-ui font-bold text-[13px] border border-[var(--dz-border)] bg-[var(--dz-accent-ok)] text-[var(--dz-text-on-dark)] dz-text-shadow px-2 py-0.5">
                   SLOT 01 · READY
+                </span>
+                <span className="font-mono-ui font-bold text-[13px] text-[var(--dz-text-muted)]">
+                  {lazyGameStats.completedHauls > 0
+                    ? `HAULS: ${lazyGameStats.completedHauls}`
+                    : "3 ROOMS"}
+                </span>
+              </div>
+
+              {/* Inline SVG Neon-Lime Sticky Hand Reaching Toward TV Remote */}
+              <div className="dz-bevel-panel flex h-28 items-center justify-center border-2 border-[var(--dz-border)] bg-[var(--dz-bg-lcd)]">
+                <svg
+                  width="88"
+                  height="76"
+                  viewBox="0 0 88 64"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  {/* Elastic Lime Stem */}
+                  <path
+                    d="M8 50 Q26 42 42 30"
+                    stroke="#1F1F1F"
+                    strokeWidth="6"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M8 50 Q26 42 42 30"
+                    stroke="#7AE582"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                  />
+                  {/* Sticky Palm & Fingers */}
+                  <circle
+                    cx="44"
+                    cy="28"
+                    r="8"
+                    fill="#7AE582"
+                    stroke="#1F1F1F"
+                    strokeWidth="2.5"
+                  />
+                  <path
+                    d="M41 21 L39 13 M45 20 L46 11 M49 22 L53 15 M51 27 L58 24"
+                    stroke="#1F1F1F"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                  />
+                  {/* TV Remote */}
+                  <rect
+                    x="62"
+                    y="12"
+                    width="18"
+                    height="36"
+                    rx="3"
+                    fill="#42464D"
+                    stroke="#1F1F1F"
+                    strokeWidth="2.8"
+                  />
+                  <circle cx="71" cy="19" r="2.5" fill="#E04F4F" />
+                  <rect x="66" y="25" width="4" height="4" fill="#FFFDF5" />
+                  <rect x="72" y="25" width="4" height="4" fill="#FFFDF5" />
+                  <rect x="66" y="32" width="4" height="4" fill="#FFFDF5" />
+                  <rect x="72" y="32" width="4" height="4" fill="#F4C430" />
+                </svg>
+              </div>
+
+              <div>
+                <h2 className="font-mono-ui font-bold text-base text-[var(--dz-text-main)]">
+                  THE LAZY GAME
+                </h2>
+                <p className="font-hand mt-1 text-lg leading-snug text-[var(--dz-text-muted)]">
+                  Why stand up when you have a sticky hand?
+                </p>
+              </div>
+            </div>
+
+            <ChunkyButton
+              size="lg"
+              variant="primary"
+              onClick={() => router.push("/play/lazy-game")}
+              className="w-full"
+            >
+              PLAY
+            </ChunkyButton>
+          </article>
+
+          {/* Slot 02: Blank Coloring Book (Active) */}
+          <article
+            style={{ borderRadius: "var(--dz-radius-window)" }}
+            className="dz-bevel-window flex flex-col justify-between gap-4 border-2 border-[var(--dz-border)] bg-[var(--dz-bg-paper)] p-4 transition-transform duration-150 hover:-translate-y-1"
+          >
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center justify-between gap-2 border-b-2 border-[var(--dz-border)] pb-2">
+                <span className="font-mono-ui font-bold text-[13px] border border-[var(--dz-border)] bg-[var(--dz-accent-ok)] text-[var(--dz-text-on-dark)] dz-text-shadow px-2 py-0.5">
+                  SLOT 02 · READY
                 </span>
                 <span className="font-mono-ui font-bold text-[13px] text-[var(--dz-text-muted)]">
                   {ERA_2000_CONFIG.sketches.length} PAGES
@@ -184,7 +266,7 @@ export default function GameSelectPage() {
 
               <div>
                 <h2 className="font-mono-ui font-bold text-base text-[var(--dz-text-main)]">
-                  BLANK COLORING BOOK
+                  COLORING BOOK
                 </h2>
                 <p className="font-hand mt-1 text-lg leading-snug text-[var(--dz-text-muted)]">
                   Color however you want.
@@ -202,7 +284,7 @@ export default function GameSelectPage() {
             </ChunkyButton>
           </article>
 
-          {/* Box 2: Paper Toss (Active) */}
+          {/* Slot 03: Paper Toss (Active) */}
           <article
             style={{ borderRadius: "var(--dz-radius-window)" }}
             className="dz-bevel-window flex flex-col justify-between gap-4 border-2 border-[var(--dz-border)] bg-[var(--dz-bg-paper)] p-4 transition-transform duration-150 hover:-translate-y-1"
@@ -210,7 +292,7 @@ export default function GameSelectPage() {
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between gap-2 border-b-2 border-[var(--dz-border)] pb-2">
                 <span className="font-mono-ui font-bold text-[13px] border border-[var(--dz-border)] bg-[var(--dz-accent-ok)] text-[var(--dz-text-on-dark)] dz-text-shadow px-2 py-0.5">
-                  SLOT 02 · READY
+                  SLOT 03 · READY
                 </span>
                 <span className="font-mono-ui font-bold text-[13px] text-[var(--dz-text-muted)]">
                   {paperTossStats.bestStreak > 0
@@ -291,88 +373,6 @@ export default function GameSelectPage() {
             >
               PLAY
             </ChunkyButton>
-          </article>
-
-          {/* Box 3: 30-Sec Doodle (Locked Placeholder) */}
-          <article
-            onClick={() => handleLockedClick("doodle-30s")}
-            style={{ borderRadius: "var(--dz-radius-window)" }}
-            className={[
-              "dz-bevel-window flex flex-col justify-between gap-4 border-2 border-[var(--dz-border)] bg-[var(--dz-bg-panel-inset)] p-4 cursor-pointer transition-transform duration-150 hover:-translate-y-0.5",
-              shakingId === "doodle-30s" ? "dz-shake" : "",
-            ]
-              .filter(Boolean)
-              .join(" ")}
-          >
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center justify-between gap-2 border-b-2 border-[var(--dz-border)] pb-2">
-                <span className="font-mono-ui font-bold text-[13px] border border-[var(--dz-border)] bg-[var(--dz-accent-warn)] text-[var(--dz-text-main)] px-2 py-0.5">
-                  COMING IN PART 3
-                </span>
-                <span className="font-mono-ui font-bold text-[13px] text-[var(--dz-text-muted)]">
-                  SLOT 03
-                </span>
-              </div>
-
-              {/* Inline SVG Retro Padlock */}
-              <div className="dz-bevel-panel flex h-28 items-center justify-center border-2 border-[var(--dz-border)] bg-[var(--dz-bg-desk)]">
-                <svg
-                  width="64"
-                  height="64"
-                  viewBox="0 0 64 64"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M21 28V20C21 13.9 25.9 9 32 9C38.1 9 43 13.9 43 20V28"
-                    stroke="#1F1F1F"
-                    strokeWidth="4"
-                    strokeLinecap="round"
-                  />
-                  <rect
-                    x="14"
-                    y="27"
-                    width="36"
-                    height="27"
-                    rx="4"
-                    fill="#E8DFC8"
-                    stroke="#1F1F1F"
-                    strokeWidth="3.5"
-                  />
-                  <circle cx="32" cy="38" r="4" fill="#1F1F1F" />
-                  <rect x="30" y="40" width="4" height="7" fill="#1F1F1F" />
-                </svg>
-              </div>
-
-              <div>
-                <h2 className="font-mono-ui font-bold text-base text-[var(--dz-text-main)]">
-                  30-SEC DOODLE
-                </h2>
-                <p className="font-hand mt-1 text-lg leading-snug text-[var(--dz-text-muted)]">
-                  Draw from memory in 30s.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-2">
-              {lockedNoticeId === "doodle-30s" && (
-                <div className="font-mono-ui font-bold text-[13px] border-2 border-[var(--dz-border)] bg-[var(--dz-accent-warn)] px-2.5 py-1 text-center text-[var(--dz-text-main)]">
-                  Cartridge not inserted yet!
-                </div>
-              )}
-              <ChunkyButton
-                size="lg"
-                variant="default"
-                silent
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleLockedClick("doodle-30s");
-                }}
-                className="w-full opacity-80"
-              >
-                LOCKED
-              </ChunkyButton>
-            </div>
           </article>
         </div>
       </main>

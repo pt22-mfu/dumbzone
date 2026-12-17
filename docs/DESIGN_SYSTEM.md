@@ -85,8 +85,9 @@ All UI components MUST read from CSS custom properties attached to `html[data-er
 
 ## 6. Navigation & Route Map
 - `/` — Classic Retro Intro Title Screen (`DUMBZONE.EXE` with `PLAY`, `YOUR BOARD`, `OPTIONS`, `EXIT` → `POWER OFF` CRT standby).
-- `/play` — Floating 3-Box Game Select Hub (`BLANK COLORING BOOK` active, `PAPER TOSS` active, `30-SEC DOODLE` Part 3 locked).
+- `/play` — Floating 3-Box Game Select Hub (`THE LAZY GAME`, `COLORING BOOK`, `PAPER TOSS` — ordered `3-1-2`, all 3 slots active).
 - `/play/coloring` — Dedicated Blank Coloring Book route (`COLORING_BOOK.EXE` with `◄ GAMES` back navigation, `OPTIONS`, and `PINNED (N)`).
 - `/play/paper-toss` — Dedicated Desk Trashketball route (`PAPER_TOSS.EXE` with `◄ GAMES`, `OPTIONS`, `PINNED (N)`, and Unfolded Paper keepsakes).
-- `/board` — 2000s Wall + Corkboard Vision Board (`YOUR_BOARD.EXE` with side posters, up to 10 draggable/overlapping memories, `MY MEMORIES` tray, and `EXPORT PNG`).
+- `/play/lazy-game` — Dedicated Sticky Hand Reach route (`LAZY_GAME.EXE` with `◄ GAMES`, `OPTIONS`, `PINNED (N)`, and Couch Potato Trophy Tickets).
+- `/board` — 2000s Wall + Corkboard Vision Board (`YOUR_BOARD.EXE` with side posters, up to 10 draggable/overlapping/resizable memories, `MY MEMORIES` tray, and `EXPORT PNG`).
 
