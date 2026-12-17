@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800" fill="none" stroke="#1F1F1F" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Keychain Ring & Clasp -->
+  <circle cx="400" cy="86" r="44" />
+  <circle cx="400" cy="86" r="24" />
+  <rect x="378" y="122" width="44" height="44" rx="12" />
+
+  <!-- Outer Egg Toy Shell -->
+  <path d="M 400,162 C 556,162 646,322 646,496 C 646,648 544,740 400,740 C 256,740 154,648 154,496 C 154,322 244,162 400,162 Z" />
+
+  <!-- Decorative Shell Rim Band -->
+  <path d="M 400,192 C 534,192 614,334 614,494 C 614,626 524,710 400,710 C 276,710 186,626 186,494 C 186,334 266,192 400,192 Z" />
+
+  <!-- Top Decorative Stars -->
+  <polygon points="274,234 282,254 304,256 287,270 292,292 274,280 256,292 261,270 244,256 266,254" />
+  <polygon points="526,234 534,254 556,256 539,270 544,292 526,280 508,292 513,270 496,256 518,254" />
+  <!-- Top Heart Charm -->
+  <path d="M 400,264 C 378,248 368,236 368,224 C 368,212 378,206 387,206 C 394,206 398,212 400,218 C 402,212 406,206 413,206 C 422,206 432,212 432,224 C 432,236 422,248 400,264 Z" />
+
+  <!-- Rectangular LCD Bezel -->
+  <rect x="242" y="294" width="316" height="248" rx="28" />
+
+  <!-- Inner LCD Screen -->
+  <rect x="270" y="322" width="260" height="192" rx="16" />
+
+  <!-- Inside Screen: Chunky Pixel-Pet Creature -->
+  <!-- Creature Ears -->
+  <rect x="334" y="366" width="30" height="32" rx="6" />
+  <rect x="436" y="366" width="30" height="32" rx="6" />
+  <!-- Creature Body -->
+  <rect x="326" y="394" width="148" height="92" rx="34" />
+  <!-- Creature Eyes & Mouth -->
+  <circle cx="368" cy="432" r="12" />
+  <circle cx="432" cy="432" r="12" />
+  <rect x="386" y="452" width="28" height="14" rx="7" />
+
+  <!-- Inside Screen: Floating Heart -->
+  <path d="M 314,376 C 300,366 294,358 294,350 C 294,342 300,338 306,338 C 310,338 313,342 314,346 C 315,342 318,338 322,338 C 328,338 334,342 334,350 C 334,358 328,366 314,376 Z" />
+
+  <!-- Inside Screen: Food Bowl -->
+  <polygon points="468,468 514,468 506,496 476,496" />
+
+  <!-- Speaker Pill Slots -->
+  <rect x="366" y="562" width="68" height="14" rx="7" />
+
+  <!-- 3 Chunky Bottom Buttons (A, B, C) -->
+  <circle cx="290" cy="616" r="32" />
+  <circle cx="400" cy="638" r="34" />
+  <circle cx="510" cy="616" r="32" />
+
+  <!-- Inner Button Caps -->
+  <circle cx="290" cy="616" r="18" />
+  <circle cx="400" cy="638" r="20" />
+  <circle cx="510" cy="616" r="18" />
+</svg>

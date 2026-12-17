@@ -1,26 +1,209 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+[data-era="2000"] {
+  --dz-bg-desk: #E8DFC8;         /* Warm retro cream desk */
+  --dz-bg-panel-inset: #DFD5BC;  /* Classic inset toolbar & status strip */
+  --dz-bg-paper: #FFFDF5;        /* Coloring book paper */
+  --dz-bg-paper-hover: #F5EEDB;  /* Tactile hover paper */
+  --dz-bg-lcd: #C6CFA6;          /* Classic olive handheld LCD */
+  --dz-bg-titlebar: #3B5B8A;     /* Classic retro OS title bar blue */
+  --dz-text-main: #1F1F1F;       /* Charcoal ink */
+  --dz-text-muted: #5C584D;
+  --dz-text-on-dark: #FFFDF5;
+  --dz-border: #1F1F1F;
+  --dz-accent-play: #F26430;     /* Chunky toy orange */
+  --dz-accent-ok: #4CAF50;       /* Toy green */
+  --dz-accent-warn: #F4C430;     /* Retro yellow */
+  --dz-accent-danger: #E04F4F;   /* Retro red */
+  --dz-bevel-light: rgba(255, 253, 245, 0.85);
+  --dz-bevel-dark: rgba(31, 31, 31, 0.18);
+  --dz-desk-pattern-dot: rgba(31, 31, 31, 0.11);
+  --dz-desk-pattern-grid: rgba(31, 31, 31, 0.05);
+  --dz-dither-dark: rgba(31, 31, 31, 0.72);
+  --dz-dither-light: rgba(31, 31, 31, 0.34);
+  --dz-radius-window: 4px;
+  --dz-radius-btn: 6px;
+  --dz-shadow-hard: 3px 3px 0px #1F1F1F;
+  --dz-shadow-hard-sm: 2px 2px 0px #1F1F1F;
+  --dz-shadow-inset-pressed: inset 2px 2px 0px rgba(31, 31, 31, 0.32), inset -1px -1px 0px rgba(255, 253, 245, 0.45);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-pixel: var(--font-pixel), monospace;
+  --font-mono-ui: var(--font-mono-ui), monospace;
+  --font-hand: var(--font-hand), cursive;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+* {
+  box-sizing: border-box;
+  scrollbar-width: auto;
+  scrollbar-color: var(--dz-bg-titlebar) var(--dz-bg-panel-inset);
+}
+
+*::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+
+*::-webkit-scrollbar-track {
+  background-color: var(--dz-bg-panel-inset);
+  border: 2px solid var(--dz-border);
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--dz-bg-desk);
+  border: 2px solid var(--dz-border);
+  box-shadow: inset 2px 2px 0px var(--dz-bevel-light), inset -2px -2px 0px var(--dz-bevel-dark);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--dz-accent-warn);
+}
+
+*::-webkit-scrollbar-corner {
+  background-color: var(--dz-bg-panel-inset);
+  border: 2px solid var(--dz-border);
+}
+
+html,
+body {
+  background-color: var(--dz-bg-desk);
+  color: var(--dz-text-main);
+  font-family: var(--font-hand), cursive;
+  margin: 0;
+  padding: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px dashed var(--dz-border);
+  outline-offset: 2px;
+}
+
+.font-pixel {
+  font-family: var(--font-pixel), monospace;
+}
+
+.font-mono-ui {
+  font-family: var(--font-mono-ui), monospace;
+}
+
+.font-hand {
+  font-family: var(--font-hand), cursive;
+}
+
+.dz-text-shadow {
+  text-shadow: 1px 1px 0px var(--dz-border);
+}
+
+.dz-desk-bg {
+  background-color: var(--dz-bg-desk);
+  background-image:
+    radial-gradient(var(--dz-desk-pattern-dot) 1px, transparent 1px),
+    linear-gradient(to right, var(--dz-desk-pattern-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--dz-desk-pattern-grid) 1px, transparent 1px);
+  background-size: 16px 16px, 24px 24px, 24px 24px;
+}
+
+.dz-paper-bg {
+  background-color: var(--dz-bg-paper);
+  background-image:
+    radial-gradient(rgba(140, 120, 88, 0.08) 1px, transparent 0),
+    radial-gradient(rgba(140, 120, 88, 0.05) 1px, transparent 0);
+  background-size: 18px 18px, 11px 11px;
+  background-position: 0 0, 5px 7px;
+}
+
+.dz-bevel-window {
+  box-shadow:
+    var(--dz-shadow-hard),
+    inset 2px 2px 0px var(--dz-bevel-light),
+    inset -2px -2px 0px var(--dz-bevel-dark);
+}
+
+.dz-bevel-panel {
+  box-shadow:
+    inset 2px 2px 0px var(--dz-bevel-light),
+    inset -2px -2px 0px var(--dz-bevel-dark);
+}
+
+.dz-bevel-button {
+  box-shadow:
+    var(--dz-shadow-hard-sm),
+    inset 2px 2px 0px var(--dz-bevel-light),
+    inset -1px -1px 0px var(--dz-bevel-dark);
+}
+
+.dz-btn-pressed {
+  transform: translate(2px, 2px);
+  box-shadow: var(--dz-shadow-inset-pressed);
+}
+
+.dz-titlebar-bevel {
+  box-shadow:
+    inset 0px 2px 0px rgba(255, 253, 245, 0.24),
+    inset 0px -1px 0px rgba(0, 0, 0, 0.2);
+}
+
+.dz-dither-backdrop {
+  background-color: var(--dz-dither-light);
+  background-image: conic-gradient(
+    var(--dz-dither-dark) 90deg,
+    var(--dz-dither-light) 90deg 180deg,
+    var(--dz-dither-dark) 180deg 270deg,
+    var(--dz-dither-light) 270deg
+  );
+  background-size: 4px 4px;
+  image-rendering: pixelated;
+}
+
+.dz-crt-off {
+  background-color: #141613;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 253, 245, 0.04) 0px,
+    rgba(255, 253, 245, 0.04) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  color: var(--dz-bg-lcd);
+}
+
+@keyframes dz-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.dz-shake {
+  animation: dz-shake 320ms steps(2, end);
+}
+
+.dz-canvas-touch {
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }

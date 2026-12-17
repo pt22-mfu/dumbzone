@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800" fill="none" stroke="#1F1F1F" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Outer Poster Frame & Inner Border -->
+  <rect x="46" y="34" width="708" height="732" rx="14" />
+  <rect x="80" y="68" width="640" height="664" rx="8" />
+
+  <!-- Retro Cinema Marquee Bulbs along Frame Rails -->
+  <circle cx="63" cy="94" r="7" />
+  <circle cx="63" cy="184" r="7" />
+  <circle cx="63" cy="274" r="7" />
+  <circle cx="63" cy="364" r="7" />
+  <circle cx="63" cy="454" r="7" />
+  <circle cx="63" cy="544" r="7" />
+  <circle cx="63" cy="634" r="7" />
+  <circle cx="63" cy="708" r="7" />
+
+  <circle cx="737" cy="94" r="7" />
+  <circle cx="737" cy="184" r="7" />
+  <circle cx="737" cy="274" r="7" />
+  <circle cx="737" cy="364" r="7" />
+  <circle cx="737" cy="454" r="7" />
+  <circle cx="737" cy="544" r="7" />
+  <circle cx="737" cy="634" r="7" />
+  <circle cx="737" cy="708" r="7" />
+
+  <circle cx="150" cy="51" r="7" />
+  <circle cx="275" cy="51" r="7" />
+  <circle cx="400" cy="51" r="7" />
+  <circle cx="525" cy="51" r="7" />
+  <circle cx="650" cy="51" r="7" />
+
+  <circle cx="150" cy="749" r="7" />
+  <circle cx="275" cy="749" r="7" />
+  <circle cx="400" cy="749" r="7" />
+  <circle cx="525" cy="749" r="7" />
+  <circle cx="650" cy="749" r="7" />
+
+  <!-- Top "YEAR 2000" Marquee Banner + Stars -->
+  <polygon points="146,96 153,112 170,114 157,125 161,142 146,133 131,142 135,125 122,114 139,112" />
+  <rect x="202" y="90" width="396" height="58" rx="10" />
+  <text x="400" y="130" text-anchor="middle" fill="#1F1F1F" stroke="none" font-family="monospace" font-size="36" font-weight="700" letter-spacing="3">YEAR 2000</text>
+  <polygon points="654,96 661,112 678,114 665,125 669,142 654,133 639,142 643,125 630,114 647,112" />
+
+  <!-- Main Sci-Fi Space Scene Box -->
+  <rect x="104" y="166" width="592" height="330" rx="12" />
+
+  <!-- Corner Starburst Rays (strictly closed corner wedges) -->
+  <polygon points="104,166 196,166 104,234" />
+  <polygon points="104,252 178,214 104,296" />
+  <polygon points="696,166 604,166 696,234" />
+  <polygon points="696,252 622,214 696,296" />
+
+  <!-- Ringed Planet (Left-Center, non-overlapping closed domes + front ring band + back ring tips) -->
+  <!-- Upper Planet Dome -->
+  <path d="M 192,318 A 72,72 0 0 1 334,302 Q 262,326 192,318 Z" />
+  <circle cx="242" cy="278" r="14" />
+  <circle cx="294" cy="274" r="9" />
+  <!-- Left & Right Back Ring Tips -->
+  <path d="M 192,318 C 154,332 146,348 168,354 C 178,356 192,354 204,350 C 198,340 194,330 192,318 Z" />
+  <path d="M 334,302 C 366,294 374,308 352,322 C 344,328 336,332 326,336 C 332,324 334,314 334,302 Z" />
+  <!-- Front Ring Band -->
+  <path d="M 168,354 C 216,374 304,356 352,322 L 332,314 C 292,340 220,356 184,342 Z" />
+  <!-- Lower Planet Dome -->
+  <path d="M 196,356 Q 266,374 328,342 A 72,72 0 0 1 196,356 Z" />
+  <circle cx="272" cy="382" r="11" />
+
+  <!-- Flying Saucer with Cat Ears + Tractor Beam (Right-Center) -->
+  <!-- Glass Dome -->
+  <path d="M 484,252 A 54,48 0 0 1 592,252 Z" />
+  <!-- Tiny Cat Pilot Silhouette Inside Dome -->
+  <polygon points="518,252 518,236 526,222 534,234 542,234 550,222 558,236 558,252" />
+  <!-- Saucer Hull -->
+  <ellipse cx="538" cy="272" rx="92" ry="26" />
+  <circle cx="494" cy="272" r="8" />
+  <circle cx="538" cy="272" r="8" />
+  <circle cx="582" cy="272" r="8" />
+  <!-- Closed Tractor Beam -->
+  <polygon points="508,296 568,296 594,404 482,404" />
+
+  <!-- Floating Closed Space Stars -->
+  <polygon points="402,194 409,210 426,212 413,223 417,240 402,231 387,240 391,223 378,212 395,210" />
+  <polygon points="410,330 415,342 428,344 418,352 421,365 410,358 399,365 402,352 392,344 405,342" />
+
+  <!-- Puffy Closed Space Clouds along Lower Scene -->
+  <path d="M 138,476 C 122,476 112,464 114,450 C 116,436 130,428 144,432 C 154,414 182,412 196,428 C 212,422 232,434 232,452 C 232,466 220,476 204,476 Z" />
+  <path d="M 556,476 C 542,476 532,466 534,452 C 536,438 550,432 562,436 C 572,420 598,418 612,434 C 626,428 646,438 646,454 C 646,468 634,476 620,476 Z" />
+
+  <!-- Chunky Blockbuster Title Banner: "SPACE CAT 2000" -->
+  <rect x="104" y="512" width="592" height="74" rx="12" />
+  <text x="400" y="562" text-anchor="middle" fill="#1F1F1F" stroke="none" font-family="monospace" font-size="42" font-weight="700" letter-spacing="2">SPACE CAT 2000</text>
+
+  <!-- Lower Left: Popcorn Bucket (closed puffy popcorn top + 3 closed stripe panels) -->
+  <path d="M 136,634 C 128,626 132,612 144,612 C 150,600 168,598 176,610 C 186,598 206,600 210,614 C 222,614 226,626 218,634 Z" />
+  <polygon points="134,634 162,634 166,712 144,712" />
+  <polygon points="162,634 190,634 188,712 166,712" />
+  <polygon points="190,634 218,634 208,712 188,712" />
+
+  <!-- Lower Center: Retro Ticket Stub -->
+  <path d="M 274,622 L 452,622 L 452,644 A 14,14 0 0 0 452,672 L 452,696 L 274,696 L 274,672 A 14,14 0 0 0 274,644 Z" />
+  <rect x="296" y="636" width="134" height="46" rx="4" />
+  <text x="363" y="667" text-anchor="middle" fill="#1F1F1F" stroke="none" font-family="monospace" font-size="22" font-weight="700">ADMIT ONE</text>
+
+  <!-- Lower Right: Curved/Tilted Closed Film Strip -->
+  <g transform="rotate(-8 594 658)">
+    <rect x="498" y="612" width="192" height="92" rx="6" />
+    <!-- Top Sprocket Holes -->
+    <rect x="510" y="620" width="16" height="10" rx="2" />
+    <rect x="546" y="620" width="16" height="10" rx="2" />
+    <rect x="582" y="620" width="16" height="10" rx="2" />
+    <rect x="618" y="620" width="16" height="10" rx="2" />
+    <rect x="654" y="620" width="16" height="10" rx="2" />
+    <!-- Film Frames -->
+    <rect x="510" y="638" width="52" height="40" rx="3" />
+    <rect x="568" y="638" width="52" height="40" rx="3" />
+    <rect x="626" y="638" width="52" height="40" rx="3" />
+    <!-- Bottom Sprocket Holes -->
+    <rect x="510" y="686" width="16" height="10" rx="2" />
+    <rect x="546" y="686" width="16" height="10" rx="2" />
+    <rect x="582" y="686" width="16" height="10" rx="2" />
+    <rect x="618" y="686" width="16" height="10" rx="2" />
+    <rect x="654" y="686" width="16" height="10" rx="2" />
+  </g>
+</svg>

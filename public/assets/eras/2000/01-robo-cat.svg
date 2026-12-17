@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800" fill="none" stroke="#1F1F1F" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Antenna (bulb flush on stem, stem flush on flat head top y=156) -->
+  <circle cx="400" cy="78" r="22" />
+  <circle cx="393" cy="71" r="5" />
+  <rect x="392" y="100" width="16" height="56" />
+
+  <!-- Outer Cat Ears (flush on flat head top y=156, x=278..522) -->
+  <polygon points="278,156 290,82 354,156" />
+  <polygon points="446,156 510,82 522,156" />
+  <!-- Inner Ear Triangles (strictly inside outer ears) -->
+  <polygon points="292,144 300,104 334,144" />
+  <polygon points="466,144 500,104 508,144" />
+
+  <!-- Cheek Bolts (flush on flat head sides x=214 and x=586) -->
+  <path d="M 214,252 L 190,252 C 182,252 178,258 178,266 L 178,294 C 178,302 182,308 190,308 L 214,308 Z" />
+  <path d="M 586,252 L 610,252 C 618,252 622,258 622,266 L 622,294 C 622,302 618,308 610,308 L 586,308 Z" />
+
+  <!-- Rounded-Square Robot Head -->
+  <rect x="214" y="156" width="372" height="248" rx="64" />
+
+  <!-- Visor Screen -->
+  <rect x="248" y="196" width="304" height="168" rx="36" />
+
+  <!-- Big Eyes & Specular Dots -->
+  <circle cx="322" cy="270" r="34" />
+  <circle cx="312" cy="258" r="10" />
+  <circle cx="478" cy="270" r="34" />
+  <circle cx="468" cy="258" r="10" />
+
+  <!-- Triangular Nose -->
+  <polygon points="384,296 416,296 400,318" />
+
+  <!-- Cute Closed Smile Mouth -->
+  <path d="M 358,326 Q 400,356 442,326 Q 422,344 400,336 Q 378,344 358,326 Z" />
+
+  <!-- Collar (flush between head bottom y=404 and torso top y=436) -->
+  <rect x="298" y="404" width="204" height="32" />
+
+  <!-- Chubby Torso Body -->
+  <rect x="242" y="436" width="316" height="226" rx="56" />
+
+  <!-- Collar Bell (flush inside upper torso, clear of chest badge) -->
+  <rect x="394" y="436" width="12" height="10" />
+  <circle cx="400" cy="468" r="22" />
+  <circle cx="400" cy="472" r="7" />
+
+  <!-- Chest Heart / Power Screen Badge -->
+  <rect x="316" y="504" width="168" height="112" rx="20" />
+  <path d="M 400,594 C 362,568 348,548 348,530 C 348,516 360,510 374,510 C 386,510 394,518 400,528 C 406,518 414,510 426,510 C 440,510 452,516 452,530 C 452,548 438,568 400,594 Z" />
+
+  <!-- Left & Right Rounded Paws (flush against torso sides x=242 and x=558, zero internal lines) -->
+  <path d="M 242,494 L 188,494 C 166,494 156,512 156,534 C 156,556 166,574 188,574 L 242,574 Z" />
+  <circle cx="192" cy="534" r="14" />
+
+  <path d="M 558,494 L 612,494 C 634,494 644,512 644,534 C 644,556 634,574 612,574 L 558,574 Z" />
+  <circle cx="608" cy="534" r="14" />
+
+  <!-- Robo-Tail (flush on lower-right torso x=558, y=582..606, strictly clear of right arm) -->
+  <path d="M 558,582 L 620,582 C 654,582 674,562 674,528 L 674,494 L 702,494 L 702,528 C 702,578 670,606 620,606 L 558,606 Z" />
+  <circle cx="688" cy="470" r="24" />
+  <rect x="682" y="428" width="12" height="18" rx="3" />
+
+  <!-- Stubby Feet (flush on torso flat bottom y=662, zero crossing lines) -->
+  <path d="M 300,662 L 382,662 L 382,704 C 382,718 370,726 356,726 L 326,726 C 312,726 300,718 300,704 Z" />
+  <path d="M 418,662 L 500,662 L 500,704 C 500,718 488,726 474,726 L 444,726 C 430,726 418,718 418,704 Z" />
+
+  <!-- Ground Shadow Pill (strictly below feet) -->
+  <ellipse cx="400" cy="754" rx="190" ry="14" />
+</svg>
