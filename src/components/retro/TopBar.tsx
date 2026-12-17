@@ -7,26 +7,28 @@ import { ChunkyButton } from "./ChunkyButton";
 
 export interface TopBarProps {
   yearBadge: string;
-  savedCount: number;
-  sheetsOpen: boolean;
-  onToggleSheets: () => void;
+  savedCount?: number;
+  sheetsOpen?: boolean;
+  onToggleSheets?: () => void;
   onOpenOptions?: () => void;
   backHref?: string;
   backLabel?: string;
+  rightSlot?: React.ReactNode;
 }
 
 export function TopBar({
   yearBadge,
-  savedCount,
-  sheetsOpen,
+  savedCount = 0,
+  sheetsOpen = false,
   onToggleSheets,
   onOpenOptions,
   backHref,
   backLabel = "◄ BACK",
+  rightSlot,
 }: TopBarProps) {
   return (
     <header className="dz-bevel-panel w-full border-b-2 border-[var(--dz-border)] bg-[var(--dz-bg-paper)]">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2.5 px-3 py-2.5 sm:px-4">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2.5 px-3 py-2.5 sm:px-4">
         {/* Brand + Era Badge + Tagline */}
         <div className="flex items-center gap-2.5">
           <Link
@@ -55,7 +57,7 @@ export function TopBar({
           </div>
         </div>
 
-        {/* Navigation, Options & Pinned Sheets Controls */}
+        {/* Navigation, Options & Right Controls */}
         <div className="flex flex-wrap items-center gap-2">
           {backHref && (
             <Link
@@ -74,14 +76,18 @@ export function TopBar({
             </ChunkyButton>
           )}
 
-          <ChunkyButton
-            size="sm"
-            variant={sheetsOpen ? "warn" : "primary"}
-            active={sheetsOpen}
-            onClick={onToggleSheets}
-          >
-            PINNED ({savedCount})
-          </ChunkyButton>
+          {rightSlot}
+
+          {onToggleSheets && (
+            <ChunkyButton
+              size="sm"
+              variant={sheetsOpen ? "warn" : "primary"}
+              active={sheetsOpen}
+              onClick={onToggleSheets}
+            >
+              PINNED ({savedCount})
+            </ChunkyButton>
+          )}
         </div>
       </div>
     </header>

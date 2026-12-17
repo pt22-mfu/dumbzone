@@ -14,12 +14,32 @@ export default function IntroPage() {
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [exitConfirmOpen, setExitConfirmOpen] = useState(false);
   const [poweredOff, setPoweredOff] = useState(false);
+  const [boardShake, setBoardShake] = useState(false);
+  const [boardLockMsg, setBoardLockMsg] = useState(false);
+
+  const artifacts = useSyncExternalStore(
+    localAdapter.subscribe,
+    localAdapter.getArtifacts,
+    localAdapter.getServerArtifactsSnapshot
+  );
 
   const playerName = useSyncExternalStore(
     localAdapter.subscribe,
     localAdapter.getPlayerName,
     localAdapter.getServerPlayerNameSnapshot
   );
+
+  const handleYourBoardClick = () => {
+    if (artifacts.length === 0) {
+      audioManager.playLocked();
+      setBoardLockMsg(true);
+      setBoardShake(false);
+      window.requestAnimationFrame(() => setBoardShake(true));
+      window.setTimeout(() => setBoardShake(false), 360);
+      return;
+    }
+    router.push("/board");
+  };
 
   useEffect(() => {
     audioManager.setBgmUrl(ERA_2000_CONFIG.bgmUrl);
@@ -192,7 +212,7 @@ export default function IntroPage() {
               </p>
             </div>
 
-            {/* 3 Centered Stacked Chunky Menu Buttons */}
+            {/* 4 Centered Stacked Chunky Menu Buttons */}
             <nav
               aria-label="Main menu"
               className="flex w-full max-w-xs flex-col gap-3 pt-1"
@@ -205,6 +225,63 @@ export default function IntroPage() {
               >
                 PLAY
               </ChunkyButton>
+
+              <div className="flex flex-col gap-1.5">
+                {artifacts.length === 0 ? (
+                  <ChunkyButton
+                    size="lg"
+                    variant="default"
+                    silent
+                    onClick={handleYourBoardClick}
+                    className={[
+                      "w-full tracking-wider bg-[var(--dz-bg-panel-inset)] text-[var(--dz-text-muted)]",
+                      boardShake ? "dz-shake" : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
+                  >
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M5 7V5C5 3.3 6.3 2 8 2C9.7 2 11 3.3 11 5V7"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      />
+                      <rect
+                        x="3"
+                        y="7"
+                        width="10"
+                        height="7"
+                        rx="1.5"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      />
+                    </svg>
+                    YOUR BOARD [LOCKED]
+                  </ChunkyButton>
+                ) : (
+                  <ChunkyButton
+                    size="lg"
+                    variant="warn"
+                    onClick={handleYourBoardClick}
+                    className="w-full tracking-wider"
+                  >
+                    YOUR BOARD ({artifacts.length})
+                  </ChunkyButton>
+                )}
+
+                {boardLockMsg && artifacts.length === 0 && (
+                  <p className="font-mono-ui font-bold text-[13px] border-2 border-[var(--dz-border)] bg-[var(--dz-accent-warn)] px-2.5 py-1 text-[var(--dz-text-main)]">
+                    Save a memory in any game to unlock!
+                  </p>
+                )}
+              </div>
 
               <ChunkyButton
                 size="lg"

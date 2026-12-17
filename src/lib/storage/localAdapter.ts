@@ -1,6 +1,9 @@
+import { clampBoardScale } from "@/config/board";
 import type { CrayonColor } from "@/config/eras/types";
 import type {
   Artifact,
+  BoardArtifactPatch,
+  PaperTossStats,
   StorageAdapter,
   UnlockedCosmetics,
 } from "./types";
@@ -8,11 +11,18 @@ import type {
 const ARTIFACTS_KEY = "dumbzone:artifacts:v1";
 const COSMETICS_KEY = "dumbzone:cosmetics:v1";
 const PLAYER_NAME_KEY = "dumbzone:player:v1";
+const PAPER_TOSS_STATS_KEY = "dumbzone:paper-toss-stats:v1";
 const MAX_ARTIFACTS = 20;
 
 const EMPTY_ARTIFACTS: Artifact[] = [];
 const DEFAULT_COSMETICS: UnlockedCosmetics = { bonusCrayonColors: [] };
 const DEFAULT_PLAYER_NAME = "DumbPlayer";
+const DEFAULT_PAPER_TOSS_STATS: PaperTossStats = {
+  bestStreak: 0,
+  totalBaskets: 0,
+  papersEarned: 0,
+  papersPinned: 0,
+};
 
 function isBrowser(): boolean {
   return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
@@ -32,6 +42,7 @@ export class LocalStorageAdapter implements StorageAdapter {
   private cachedArtifacts: Artifact[] | null = null;
   private cachedCosmetics: UnlockedCosmetics | null = null;
   private cachedPlayerName: string | null = null;
+  private cachedPaperTossStats: PaperTossStats | null = null;
 
   subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
@@ -80,6 +91,43 @@ export class LocalStorageAdapter implements StorageAdapter {
     }
 
     return this.getArtifacts();
+  };
+
+  updateArtifact = (id: string, patch: BoardArtifactPatch): Artifact[] => {
+    return this.batchUpdateArtifacts([{ id, patch }]);
+  };
+
+  batchUpdateArtifacts = (
+    updates: Array<{ id: string; patch: BoardArtifactPatch }>
+  ): Artifact[] => {
+    if (!isBrowser() || updates.length === 0) return this.getArtifacts();
+    const patchMap = new Map<string, BoardArtifactPatch>();
+    for (const u of updates) {
+      const sanitizedPatch: BoardArtifactPatch = { ...u.patch };
+      if (typeof sanitizedPatch.boardScale === "number") {
+        sanitizedPatch.boardScale = clampBoardScale(sanitizedPatch.boardScale);
+      }
+      patchMap.set(u.id, { ...patchMap.get(u.id), ...sanitizedPatch });
+    }
+
+    let changed = false;
+    const next = this.getArtifacts().map((item) => {
+      const patch = patchMap.get(item.id);
+      if (!patch) return item;
+      changed = true;
+      return { ...item, ...patch };
+    });
+
+    if (!changed) return this.getArtifacts();
+
+    try {
+      window.localStorage.setItem(ARTIFACTS_KEY, JSON.stringify(next));
+      this.cachedArtifacts = next;
+      this.emit();
+    } catch {
+      // Ignore quota write failures on metadata patch
+    }
+    return next;
   };
 
   deleteArtifact = (id: string): Artifact[] => {
@@ -156,9 +204,54 @@ export class LocalStorageAdapter implements StorageAdapter {
     return cleaned;
   };
 
+  getPaperTossStats = (): PaperTossStats => {
+    if (!isBrowser()) return DEFAULT_PAPER_TOSS_STATS;
+    if (this.cachedPaperTossStats !== null) return this.cachedPaperTossStats;
+    const parsed = safeParse<Partial<PaperTossStats>>(
+      window.localStorage.getItem(PAPER_TOSS_STATS_KEY),
+      DEFAULT_PAPER_TOSS_STATS
+    );
+    this.cachedPaperTossStats = {
+      bestStreak:
+        typeof parsed?.bestStreak === "number" && parsed.bestStreak >= 0
+          ? parsed.bestStreak
+          : 0,
+      totalBaskets:
+        typeof parsed?.totalBaskets === "number" && parsed.totalBaskets >= 0
+          ? parsed.totalBaskets
+          : 0,
+      papersEarned:
+        typeof parsed?.papersEarned === "number" && parsed.papersEarned >= 0
+          ? parsed.papersEarned
+          : 0,
+      papersPinned:
+        typeof parsed?.papersPinned === "number" && parsed.papersPinned >= 0
+          ? parsed.papersPinned
+          : 0,
+    };
+    return this.cachedPaperTossStats;
+  };
+
+  updatePaperTossStats = (
+    updater: (prev: PaperTossStats) => PaperTossStats
+  ): PaperTossStats => {
+    if (!isBrowser()) return DEFAULT_PAPER_TOSS_STATS;
+    const prev = this.getPaperTossStats();
+    const next = updater(prev);
+    try {
+      window.localStorage.setItem(PAPER_TOSS_STATS_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage write error
+    }
+    this.cachedPaperTossStats = next;
+    this.emit();
+    return next;
+  };
+
   getServerArtifactsSnapshot = (): Artifact[] => EMPTY_ARTIFACTS;
   getServerCosmeticsSnapshot = (): UnlockedCosmetics => DEFAULT_COSMETICS;
   getServerPlayerNameSnapshot = (): string => DEFAULT_PLAYER_NAME;
+  getServerPaperTossStatsSnapshot = (): PaperTossStats => DEFAULT_PAPER_TOSS_STATS;
 }
 
 export const localAdapter = new LocalStorageAdapter();

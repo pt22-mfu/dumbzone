@@ -69,6 +69,7 @@ class AudioManager {
   private bgmGain: GainNode | null = null;
   private bgmSource: AudioBufferSourceNode | null = null;
   private bgmBufferCache = new Map<string, AudioBuffer | null>();
+  private noiseBuffer: AudioBuffer | null = null;
   private loadingUrl: string | null = null;
   private currentBgmUrl: string | null = null;
   private poweredOff = false;
@@ -493,6 +494,115 @@ class AudioManager {
     this.playTone(260, 320, 0.07, "square", 0.09, 0);
     this.playTone(520, 520, 0.07, "square", 0.09, 0.07);
     this.playTone(780, 780, 0.14, "triangle", 0.12, 0.14);
+  }
+
+  private getOrCreateNoiseBuffer(ctx: AudioContext): AudioBuffer | null {
+    if (this.noiseBuffer) return this.noiseBuffer;
+    try {
+      const length = Math.floor(ctx.sampleRate * 0.4);
+      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      this.noiseBuffer = buffer;
+      return buffer;
+    } catch {
+      return null;
+    }
+  }
+
+  private playNoiseBurst(
+    durationSec: number,
+    filterType: BiquadFilterType,
+    freqStart: number,
+    freqEnd: number,
+    basePeakGain: number,
+    delaySec = 0
+  ): void {
+    const state = this.ensureState();
+    if (!state.sfxEnabled || state.sfxVolume <= 0) return;
+    const peakGain = basePeakGain * state.sfxVolume;
+    if (peakGain <= 0.0005) return;
+
+    const ctx = this.getOrCreateContext();
+    if (!ctx) return;
+    const buffer = this.getOrCreateNoiseBuffer(ctx);
+    if (!buffer) return;
+
+    if (ctx.state === "suspended") {
+      void ctx.resume().catch(() => undefined);
+    }
+
+    try {
+      const start = ctx.currentTime + delaySec;
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = filterType;
+      filter.frequency.setValueAtTime(freqStart, start);
+      if (freqEnd !== freqStart) {
+        filter.frequency.exponentialRampToValueAtTime(
+          Math.max(40, freqEnd),
+          start + durationSec
+        );
+      }
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(peakGain, start + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + durationSec);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+
+      src.start(start);
+      src.stop(start + durationSec + 0.015);
+    } catch {
+      // Ignore synth failure
+    }
+  }
+
+  playThrow(): void {
+    this.playNoiseBurst(0.11, "bandpass", 620, 1450, 0.14, 0);
+  }
+
+  playSwish(): void {
+    this.playNoiseBurst(0.12, "highpass", 1800, 3200, 0.11, 0);
+    this.playTone(659.25, 659.25, 0.09, "square", 0.09, 0.02);
+    this.playTone(987.77, 987.77, 0.16, "triangle", 0.13, 0.1);
+  }
+
+  playBonk(): void {
+    this.playTone(320, 210, 0.08, "triangle", 0.15, 0);
+    this.playTone(540, 390, 0.07, "square", 0.07, 0);
+  }
+
+  playMiss(): void {
+    this.playTone(150, 68, 0.11, "triangle", 0.13, 0);
+    this.playNoiseBurst(0.07, "lowpass", 520, 200, 0.08, 0);
+  }
+
+  playUnfold(): void {
+    this.playNoiseBurst(0.09, "highpass", 2200, 3600, 0.1, 0);
+    this.playNoiseBurst(0.1, "bandpass", 1600, 2800, 0.09, 0.08);
+    this.playTone(523.25, 523.25, 0.09, "square", 0.08, 0.12);
+    this.playTone(659.25, 659.25, 0.09, "square", 0.08, 0.21);
+    this.playTone(783.99, 783.99, 0.09, "square", 0.08, 0.3);
+    this.playTone(1046.5, 1046.5, 0.24, "triangle", 0.13, 0.39);
+  }
+
+  playPaperPick(): void {
+    this.playNoiseBurst(0.065, "highpass", 1700, 3200, 0.09, 0);
+  }
+
+  playStamp(): void {
+    // Corkboard wall thump + crisp paper slap
+    this.playTone(185, 62, 0.095, "triangle", 0.18, 0);
+    this.playTone(125, 55, 0.08, "square", 0.07, 0);
+    this.playNoiseBurst(0.055, "bandpass", 950, 520, 0.14, 0.005);
   }
 }
 

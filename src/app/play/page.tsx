@@ -10,7 +10,7 @@ import { ERA_2000_CONFIG } from "@/config/eras/2000";
 import { audioManager } from "@/lib/audio/audioManager";
 import { localAdapter } from "@/lib/storage/localAdapter";
 
-type LockedCartridgeId = "water-ring" | "doodle-30s";
+type LockedCartridgeId = "doodle-30s";
 
 export default function GameSelectPage() {
   const router = useRouter();
@@ -19,6 +19,8 @@ export default function GameSelectPage() {
   const [shakingId, setShakingId] = useState<LockedCartridgeId | null>(null);
   const [lockedNoticeId, setLockedNoticeId] =
     useState<LockedCartridgeId | null>(null);
+  const [boardShake, setBoardShake] = useState(false);
+  const [boardLockToast, setBoardLockToast] = useState(false);
 
   const artifacts = useSyncExternalStore(
     localAdapter.subscribe,
@@ -30,6 +32,12 @@ export default function GameSelectPage() {
     localAdapter.subscribe,
     localAdapter.getPlayerName,
     localAdapter.getServerPlayerNameSnapshot
+  );
+
+  const paperTossStats = useSyncExternalStore(
+    localAdapter.subscribe,
+    localAdapter.getPaperTossStats,
+    localAdapter.getServerPaperTossStatsSnapshot
   );
 
   useEffect(() => {
@@ -48,6 +56,18 @@ export default function GameSelectPage() {
     }, 360);
   };
 
+  const handleYourBoardClick = () => {
+    if (artifacts.length === 0) {
+      audioManager.playLocked();
+      setBoardLockToast(true);
+      setBoardShake(false);
+      window.requestAnimationFrame(() => setBoardShake(true));
+      window.setTimeout(() => setBoardShake(false), 360);
+      return;
+    }
+    router.push("/board");
+  };
+
   return (
     <div className="flex min-h-dvh flex-col">
       <TopBar
@@ -58,9 +78,53 @@ export default function GameSelectPage() {
         onOpenOptions={() => setOptionsOpen(true)}
         backHref="/"
         backLabel="◄ BACK"
+        rightSlot={
+          artifacts.length === 0 ? (
+            <ChunkyButton
+              size="sm"
+              variant="default"
+              silent
+              onClick={handleYourBoardClick}
+              className={[
+                "bg-[var(--dz-bg-panel-inset)] text-[var(--dz-text-muted)]",
+                boardShake ? "dz-shake" : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+            >
+              YOUR BOARD [LOCKED]
+            </ChunkyButton>
+          ) : (
+            <ChunkyButton
+              size="sm"
+              variant="warn"
+              onClick={handleYourBoardClick}
+            >
+              YOUR BOARD
+            </ChunkyButton>
+          )
+        }
       />
 
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-3 py-5 sm:px-5 sm:py-8">
+        {boardLockToast && artifacts.length === 0 && (
+          <div
+            style={{ borderRadius: "var(--dz-radius-window)" }}
+            className="dz-bevel-panel flex items-center justify-between gap-2 border-2 border-[var(--dz-border)] bg-[var(--dz-accent-warn)] px-3 py-2"
+          >
+            <span className="font-mono-ui font-bold text-[13px] text-[var(--dz-text-main)]">
+              Save a memory in any game to unlock YOUR BOARD!
+            </span>
+            <ChunkyButton
+              size="sm"
+              variant="default"
+              onClick={() => setBoardLockToast(false)}
+            >
+              OK
+            </ChunkyButton>
+          </div>
+        )}
+
         <PinnedSheetsPanel
           open={sheetsOpen}
           onClose={() => setSheetsOpen(false)}
@@ -138,86 +202,95 @@ export default function GameSelectPage() {
             </ChunkyButton>
           </article>
 
-          {/* Box 2: Water Ring Toss (Locked Placeholder) */}
+          {/* Box 2: Paper Toss (Active) */}
           <article
-            onClick={() => handleLockedClick("water-ring")}
             style={{ borderRadius: "var(--dz-radius-window)" }}
-            className={[
-              "dz-bevel-window flex flex-col justify-between gap-4 border-2 border-[var(--dz-border)] bg-[var(--dz-bg-panel-inset)] p-4 cursor-pointer transition-transform duration-150 hover:-translate-y-0.5",
-              shakingId === "water-ring" ? "dz-shake" : "",
-            ]
-              .filter(Boolean)
-              .join(" ")}
+            className="dz-bevel-window flex flex-col justify-between gap-4 border-2 border-[var(--dz-border)] bg-[var(--dz-bg-paper)] p-4 transition-transform duration-150 hover:-translate-y-1"
           >
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between gap-2 border-b-2 border-[var(--dz-border)] pb-2">
-                <span className="font-mono-ui font-bold text-[13px] border border-[var(--dz-border)] bg-[var(--dz-accent-warn)] text-[var(--dz-text-main)] px-2 py-0.5">
-                  COMING IN PART 2
+                <span className="font-mono-ui font-bold text-[13px] border border-[var(--dz-border)] bg-[var(--dz-accent-ok)] text-[var(--dz-text-on-dark)] dz-text-shadow px-2 py-0.5">
+                  SLOT 02 · READY
                 </span>
                 <span className="font-mono-ui font-bold text-[13px] text-[var(--dz-text-muted)]">
-                  SLOT 02
+                  {paperTossStats.bestStreak > 0
+                    ? `BEST: ${paperTossStats.bestStreak}`
+                    : "3 MODES"}
                 </span>
               </div>
 
-              {/* Inline SVG Retro Padlock */}
-              <div className="dz-bevel-panel flex h-28 items-center justify-center border-2 border-[var(--dz-border)] bg-[var(--dz-bg-desk)]">
+              {/* Inline SVG Crumpled Paper Ball & Office Trash Bin */}
+              <div className="dz-bevel-panel flex h-28 items-center justify-center border-2 border-[var(--dz-border)] bg-[var(--dz-bg-lcd)]">
                 <svg
-                  width="64"
-                  height="64"
+                  width="80"
+                  height="80"
                   viewBox="0 0 64 64"
                   fill="none"
                   aria-hidden="true"
                 >
-                  <path
-                    d="M21 28V20C21 13.9 25.9 9 32 9C38.1 9 43 13.9 43 20V28"
+                  {/* Crumpled Paper Ball */}
+                  <polygon
+                    points="14,16 20,10 28,13 31,21 24,27 16,25"
+                    fill="#FFFDF5"
                     stroke="#1F1F1F"
-                    strokeWidth="4"
+                    strokeWidth="3"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M18 15 L23 20 L27 16 M20 24 L23 20"
+                    stroke="#1F1F1F"
+                    strokeWidth="2.2"
                     strokeLinecap="round"
                   />
-                  <rect
-                    x="14"
-                    y="27"
-                    width="36"
-                    height="27"
-                    rx="4"
-                    fill="#E8DFC8"
+                  {/* Motion Arc */}
+                  <path
+                    d="M27 25 Q35 20 40 28"
                     stroke="#1F1F1F"
-                    strokeWidth="3.5"
+                    strokeWidth="2.5"
+                    strokeDasharray="3 3"
+                    strokeLinecap="round"
                   />
-                  <circle cx="32" cy="38" r="4" fill="#1F1F1F" />
-                  <rect x="30" y="40" width="4" height="7" fill="#1F1F1F" />
+                  {/* Office Trash Bin */}
+                  <polygon
+                    points="31,32 53,32 50,55 34,55"
+                    fill="#DFD5BC"
+                    stroke="#1F1F1F"
+                    strokeWidth="3"
+                    strokeLinejoin="round"
+                  />
+                  <ellipse
+                    cx="42"
+                    cy="32"
+                    rx="11"
+                    ry="3.5"
+                    fill="#3B5B8A"
+                    stroke="#1F1F1F"
+                    strokeWidth="2.8"
+                  />
+                  <line x1="38" y1="36" x2="39" y2="52" stroke="#1F1F1F" strokeWidth="2.2" />
+                  <line x1="42" y1="36" x2="42" y2="52" stroke="#1F1F1F" strokeWidth="2.2" />
+                  <line x1="46" y1="36" x2="45" y2="52" stroke="#1F1F1F" strokeWidth="2.2" />
                 </svg>
               </div>
 
               <div>
                 <h2 className="font-mono-ui font-bold text-base text-[var(--dz-text-main)]">
-                  WATER RING TOSS
+                  PAPER TOSS
                 </h2>
                 <p className="font-hand mt-1 text-lg leading-snug text-[var(--dz-text-muted)]">
-                  Pocket water-jet ring toss.
+                  Flick paper. Blame the fan.
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-col gap-2">
-              {lockedNoticeId === "water-ring" && (
-                <div className="font-mono-ui font-bold text-[13px] border-2 border-[var(--dz-border)] bg-[var(--dz-accent-warn)] px-2.5 py-1 text-center text-[var(--dz-text-main)]">
-                  Cartridge not inserted yet!
-                </div>
-              )}
-              <ChunkyButton
-                size="lg"
-                variant="default"
-                silent
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleLockedClick("water-ring");
-                }}
-                className="w-full opacity-80"
-              >
-                LOCKED
-              </ChunkyButton>
-            </div>
+            <ChunkyButton
+              size="lg"
+              variant="primary"
+              onClick={() => router.push("/play/paper-toss")}
+              className="w-full"
+            >
+              PLAY
+            </ChunkyButton>
           </article>
 
           {/* Box 3: 30-Sec Doodle (Locked Placeholder) */}

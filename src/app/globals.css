@@ -200,6 +200,39 @@ input:focus-visible,
   animation: dz-shake 320ms steps(2, end);
 }
 
+.dz-wall-bg {
+  background-color: #EDE4CF;
+  background-image:
+    linear-gradient(to right, rgba(31, 31, 31, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(31, 31, 31, 0.045) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.dz-cork-bg {
+  background-color: #D9C5A0;
+  background-image:
+    radial-gradient(rgba(110, 74, 42, 0.19) 1.2px, transparent 0),
+    radial-gradient(rgba(255, 253, 245, 0.22) 1px, transparent 0);
+  background-size: 15px 15px, 11px 11px;
+  background-position: 0 0, 5px 6px;
+}
+
+@keyframes dz-stamp-pop {
+  0% {
+    transform: scale(1.09);
+  }
+  55% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.dz-stamp-pop {
+  animation: dz-stamp-pop 200ms steps(3, end);
+}
+
 .dz-canvas-touch {
   touch-action: none;
   overscroll-behavior: none;

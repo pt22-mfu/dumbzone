@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
 import { ERA_2000_CONFIG } from "@/config/eras/2000";
 import { localAdapter } from "@/lib/storage/localAdapter";
 import type { Artifact } from "@/lib/storage/types";
@@ -14,6 +15,7 @@ export interface PinnedSheetsPanelProps {
 }
 
 export function PinnedSheetsPanel({ open, onClose }: PinnedSheetsPanelProps) {
+  const router = useRouter();
   const [selectedReplay, setSelectedReplay] = useState<Artifact | null>(null);
 
   const artifacts = useSyncExternalStore(
@@ -23,8 +25,9 @@ export function PinnedSheetsPanel({ open, onClose }: PinnedSheetsPanelProps) {
   );
 
   const handleDownloadArtifact = (artifact: Artifact) => {
+    const src = artifact.pngDataUrl || artifact.imageDataUrl;
     const link = document.createElement("a");
-    link.href = artifact.imageDataUrl;
+    link.href = src;
     link.download = `dumbzone-${artifact.sketchId}-${artifact.id.slice(0, 6)}.png`;
     document.body.appendChild(link);
     link.click();
@@ -47,9 +50,23 @@ export function PinnedSheetsPanel({ open, onClose }: PinnedSheetsPanelProps) {
         <RetroWindow
           title={`PINNED_TO_DESK (${artifacts.length})`}
           headerRight={
-            <ChunkyButton size="sm" variant="default" onClick={onClose}>
-              HIDE
-            </ChunkyButton>
+            <div className="flex items-center gap-1.5">
+              {artifacts.length >= 1 && (
+                <ChunkyButton
+                  size="sm"
+                  variant="primary"
+                  onClick={() => {
+                    onClose();
+                    router.push("/board");
+                  }}
+                >
+                  OPEN YOUR BOARD ↗
+                </ChunkyButton>
+              )}
+              <ChunkyButton size="sm" variant="default" onClick={onClose}>
+                HIDE
+              </ChunkyButton>
+            </div>
           }
         >
           {artifacts.length === 0 ? (
@@ -58,14 +75,25 @@ export function PinnedSheetsPanel({ open, onClose }: PinnedSheetsPanelProps) {
                 Nothing pinned yet. Go mess up a page.
               </p>
               <p className="font-hand mt-1 text-base text-[var(--dz-text-muted)]">
-                Color a page and hit PIN IT! to keep it on your desk with a
-                3-second human replay.
+                Color a page or sink Paper Toss shots to pin keepsakes on your
+                desk.
               </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {artifacts.map((artifact) => {
+                const isPaperNote = artifact.type === "paper-note";
                 const meta = getSketchMeta(artifact.sketchId);
+                const cardTitle = isPaperNote
+                  ? artifact.title || "Unfolded Note"
+                  : meta.title;
+                const badgeText = isPaperNote
+                  ? artifact.metaLabel || "PAPER TOSS"
+                  : `${artifact.stats.durationSec}s · ${artifact.stats.strokeCount}`;
+                const previewSrc = artifact.pngDataUrl || artifact.imageDataUrl;
+                const hasReplay =
+                  !isPaperNote && Array.isArray(artifact.strokeEvents);
+
                 return (
                   <article
                     key={artifact.id}
@@ -78,44 +106,52 @@ export function PinnedSheetsPanel({ open, onClose }: PinnedSheetsPanelProps) {
                     <div className="relative aspect-square w-full overflow-hidden border-2 border-[var(--dz-border)] bg-[var(--dz-bg-paper)]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={artifact.imageDataUrl}
-                        alt={`Pinned ${meta.title}`}
+                        src={previewSrc}
+                        alt={`Pinned ${cardTitle}`}
                         className="h-full w-full object-contain"
                       />
                     </div>
 
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono-ui font-bold text-[13px] truncate">
-                        {meta.title}
+                        {cardTitle}
                       </span>
-                      <span className="font-mono-ui font-bold border border-[var(--dz-border)] bg-[var(--dz-bg-lcd)] px-1.5 py-0.5 text-[13px] leading-none">
-                        {artifact.stats.durationSec}s ·{" "}
-                        {artifact.stats.strokeCount}
+                      <span className="font-mono-ui font-bold border border-[var(--dz-border)] bg-[var(--dz-bg-lcd)] px-1.5 py-0.5 text-[12px] leading-none shrink-0">
+                        {badgeText}
                       </span>
                     </div>
 
                     <div className="flex items-center justify-between gap-1.5 pt-0.5">
-                      <ChunkyButton
-                        size="sm"
-                        variant="warn"
-                        onClick={() => setSelectedReplay(artifact)}
-                      >
-                        REPLAY
-                      </ChunkyButton>
-                      <ChunkyButton
-                        size="sm"
-                        variant="ok"
-                        onClick={() => handleDownloadArtifact(artifact)}
-                      >
-                        PNG
-                      </ChunkyButton>
-                      <ChunkyButton
-                        size="sm"
-                        variant="danger"
-                        onClick={() => localAdapter.deleteArtifact(artifact.id)}
-                      >
-                        TOSS
-                      </ChunkyButton>
+                      {hasReplay ? (
+                        <ChunkyButton
+                          size="sm"
+                          variant="warn"
+                          onClick={() => setSelectedReplay(artifact)}
+                        >
+                          REPLAY
+                        </ChunkyButton>
+                      ) : (
+                        <span className="font-mono-ui font-bold text-[12px] text-[var(--dz-text-muted)]">
+                          KEEPSAKE
+                        </span>
+                      )}
+
+                      <div className="flex items-center gap-1.5 ml-auto">
+                        <ChunkyButton
+                          size="sm"
+                          variant="ok"
+                          onClick={() => handleDownloadArtifact(artifact)}
+                        >
+                          PNG
+                        </ChunkyButton>
+                        <ChunkyButton
+                          size="sm"
+                          variant="danger"
+                          onClick={() => localAdapter.deleteArtifact(artifact.id)}
+                        >
+                          TOSS
+                        </ChunkyButton>
+                      </div>
                     </div>
                   </article>
                 );

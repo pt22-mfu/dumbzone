@@ -1,4 +1,19 @@
 import type { CrayonColor, EraId } from "@/config/eras/types";
+import {
+  BOARD_SCALE_STEP,
+  DEFAULT_BOARD_SCALE,
+  MAX_BOARD_ITEMS,
+  MAX_BOARD_SCALE,
+  MIN_BOARD_SCALE,
+} from "@/config/board";
+
+export {
+  BOARD_SCALE_STEP,
+  DEFAULT_BOARD_SCALE,
+  MAX_BOARD_ITEMS,
+  MAX_BOARD_SCALE,
+  MIN_BOARD_SCALE,
+};
 
 export type BrushTool = "brush" | "eraser";
 
@@ -26,17 +41,48 @@ export interface ArtifactStats {
   durationSec: number;
 }
 
-export type GameType = "coloring" | "pet" | "sticker" | "arcade";
+export type GameType = "coloring" | "paper-toss" | "pet" | "sticker" | "arcade";
+export type ArtifactType = "coloring" | "paper-note";
 
 export interface Artifact {
   id: string;
   eraId: EraId;
   gameType: GameType;
+  type?: ArtifactType;
+  title?: string;
   sketchId: string;
   imageDataUrl: string;
+  pngDataUrl?: string;
+  noteText?: string;
+  metaLabel?: string;
+  boardX?: number;
+  boardY?: number;
+  boardRotation?: number;
+  boardScale?: number;
+  boardZ?: number;
+  pinnedOnBoard?: boolean;
   strokeEvents: StrokeEvent[];
   stats: ArtifactStats;
   createdAt: string;
+}
+
+export type BoardArtifactPatch = Partial<
+  Pick<
+    Artifact,
+    | "boardX"
+    | "boardY"
+    | "boardRotation"
+    | "boardScale"
+    | "boardZ"
+    | "pinnedOnBoard"
+  >
+>;
+
+export interface PaperTossStats {
+  bestStreak: number;
+  totalBaskets: number;
+  papersEarned: number;
+  papersPinned: number;
 }
 
 export interface UnlockedCosmetics {
@@ -47,8 +93,16 @@ export interface StorageAdapter {
   getArtifacts(): Artifact[];
   getArtifactById(id: string): Artifact | undefined;
   saveArtifact(artifact: Artifact): Artifact[];
+  updateArtifact(id: string, patch: BoardArtifactPatch): Artifact[];
+  batchUpdateArtifacts(
+    updates: Array<{ id: string; patch: BoardArtifactPatch }>
+  ): Artifact[];
   deleteArtifact(id: string): Artifact[];
   getUnlockedCosmetics(): UnlockedCosmetics;
   unlockBonusCrayonColor(color: CrayonColor): UnlockedCosmetics;
+  getPaperTossStats(): PaperTossStats;
+  updatePaperTossStats(
+    updater: (prev: PaperTossStats) => PaperTossStats
+  ): PaperTossStats;
   subscribe?(listener: () => void): () => void;
 }
